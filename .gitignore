@@ -9,6 +9,7 @@ test/_shots
 
 .vercel
 .env*
+!.env.example
 
 .next/
 next-env.d.ts

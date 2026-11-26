@@ -48,6 +48,7 @@ src/
   through TanStack Query hooks. With no `NEXT_PUBLIC_RMC_API_URL` the axios client answers from
   `lib/api/mock/server.ts`; setting it sends the same calls to crm-rsq-service. Any change to the mock data
   refreshes the queries, and GET /member/me is updated instantly so sign-in / sign-out never shows a stale page.
+  `.env.example` lists staging's keys; leave them empty for the prototype.
 - Link-buttons follow staging: `<Button nativeButton={false} render={<Link href="/x" />}>`.
 
 ## Kept on purpose so the look did not move (Tailwind 3 → 4)
