@@ -9,5 +9,12 @@ import { cn } from '@/lib/utils'
 export function CountRupiah({ value, className }: { value: number; className?: string }) {
   const { ref, inView } = useInView<HTMLParagraphElement>()
   const v = useCountUp(value, inView, 1100)
-  return <p ref={ref} className={cn('t-fig', className)} data-spend={value}>{rupiah(v)}</p>
+  // The final amount sits invisibly under the counting one, so the figure has its final width from the start; a
+  // widening "Rp0 → Rp12.345.000" made the name beside it wrap and pushed the page below down (CLS while scrolling).
+  return (
+    <p ref={ref} className={cn('t-fig grid', className)} data-spend={value}>
+      <span aria-hidden className="invisible col-start-1 row-start-1">{rupiah(value)}</span>
+      <span className="col-start-1 row-start-1">{rupiah(v)}</span>
+    </p>
+  )
 }
