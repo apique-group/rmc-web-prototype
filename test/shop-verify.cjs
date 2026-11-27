@@ -1,13 +1,14 @@
 /* Shop gate — add → basket → guest checkout → QRIS countdown → upload gate → thanks → admin verify → klasemen; expiry. */
 const path = require('node:path')
 const fs = require('node:fs')
-const { ok, launch, go, resetStores, patchConfig, readStore, fill, text, finish } = require('./_lib.cjs')
+const { ok, launch, go, resetStores, patchConfig, openCampaign, readStore, fill, text, finish } = require('./_lib.cjs')
 
 ;(async () => {
   const { b, p, errs } = await launch()
   await resetStores(p)
   await go(p, '/')
   await patchConfig(p, 'cfg.payment = Object.assign({}, cfg.payment, { qrTimeoutSec: 20, uploadDelaySec: 2 }); return cfg')
+  await openCampaign(p) // today's order must fall inside the campaign window to count in the klasemen
   await go(p, '/')
 
   // add 2 items

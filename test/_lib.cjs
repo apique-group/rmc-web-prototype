@@ -62,4 +62,9 @@ async function finish(b, errs, name) {
   process.exit(fails.length || errs.length ? 1 : 0)
 }
 
-module.exports = { BASE, ok, fails, launch, go, resetStores, patchConfig, readStore, text, fill, clickText, minTapHeight, finish }
+/** The demo campaign (seed) ran 1 Sep – 31 Oct 2026. Gates that need it running (countdown ticking, a new order counted
+ *  in the klasemen) keep the seed start but move the end to 30 days from now, so they do not depend on today's date. */
+const OPEN_CAMPAIGN = `cfg.campaign = Object.assign({}, cfg.campaign, { end: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) + 'T23:59:59+07:00' }); return cfg`
+async function openCampaign(p) { await patchConfig(p, OPEN_CAMPAIGN) }
+
+module.exports = { BASE, ok, fails, launch, go, resetStores, patchConfig, openCampaign, readStore, text, fill, clickText, minTapHeight, finish }

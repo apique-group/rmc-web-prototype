@@ -1,9 +1,11 @@
 /* Landing gate — 7 sections at 390 + 1440, marquee, tiers, klasemen, basket bar, no page errors. */
-const { ok, launch, go, resetStores, text, minTapHeight, finish } = require('./_lib.cjs')
+const { ok, launch, go, resetStores, openCampaign, text, minTapHeight, finish } = require('./_lib.cjs')
 
 ;(async () => {
   const { b, p, errs } = await launch({ width: 390, height: 844 })
   await resetStores(p)
+  await go(p, '/')
+  await openCampaign(p) // countdown must be running (seed campaign ended 31 Oct 2026)
   await go(p, '/')
 
   const ids = ['hook', 'hero', 'benefit', 'tier', 'cek-poin', 'golden-sale', 'klasemen']
@@ -29,8 +31,11 @@ const { ok, launch, go, resetStores, text, minTapHeight, finish } = require('./_
   ok(/Resique Member Card/.test(card) && /Poin RMC/.test(card) && /Laundry 24 Jam Kuningan/.test(card) && /Winner/.test(card), 'CTA band shows the demo member RMC card (tier + poin)')
   // title marks: every section h2 + the hook h1 carry the highlighter on the last word; it draws in (scaleX 1) once in view
   for (const sel of ['#hook h1', '#benefit h2', '#tier h2', '#cek-poin h2', '#golden-sale h2', '#klasemen h2']) {
-    await p.locator(sel).scrollIntoViewIfNeeded(); await p.waitForTimeout(900)
-    const m = await p.evaluate(sel => { const el = document.querySelector(sel + ' .mark'); return el ? getComputedStyle(el, '::before').transform : 'missing' }, sel)
+    await p.locator(sel).scrollIntoViewIfNeeded()
+    // wait for the draw-in to finish (up to 3 s) instead of a fixed pause: on a busy machine 900 ms caught it mid-way
+    const read = () => p.evaluate(sel => { const el = document.querySelector(sel + ' .mark'); return el ? getComputedStyle(el, '::before').transform : 'missing' }, sel)
+    let m = await read()
+    for (let t = 0; t < 30 && !/^matrix\(0\.99|^matrix\(1/.test(m) && m !== 'missing'; t++) { await p.waitForTimeout(100); m = await read() }
     ok(/^matrix\(0\.99|^matrix\(1/.test(m), `${sel} highlighter mark drawn in (${m.slice(0, 22)})`)
   }
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300)
