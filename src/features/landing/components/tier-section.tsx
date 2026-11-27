@@ -6,12 +6,14 @@ import { cn } from '@/lib/utils'
 import { SectionTitle } from './section-title'
 import { TierCardV } from './tier-card'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
 
 /* 4, Tier = the mock's six columns: emblem, name, per-month, then "Benefit Diskon Tiap Transaksi" + %, "Gratis Ongkir /
    Min Belanja / Rp 500.000", "Gratis Sesi Konsultasi Bisnis / 1x /bulan", "Belanja 6 Bulan (Rp) / band" — the check and
    cross marks sit before the row label as in the mock. Mobile keeps the snap rail. */
 export function TierSection() {
   const cfg = useAppConfig()
+  const tier = useTampilan().konten.tier
   const rail = React.useRef<HTMLOListElement>(null)
   const [active, setActive] = React.useState(0)
   React.useEffect(() => {
@@ -43,7 +45,7 @@ export function TierSection() {
       <span aria-hidden className="pointer-events-none absolute -left-40 -top-40 -z-10 h-[560px] w-[560px] rounded-full bg-navy-100/50 blur-3xl" />
       <span aria-hidden className="pointer-events-none absolute -right-48 bottom-[-14%] -z-10 h-[620px] w-[620px] rounded-full bg-gold-100/40 blur-3xl" />
       <div className="container">
-        <SectionTitle title={cfg.copy.tierTitle} sub={cfg.copy.tierSub} center />
+        <SectionTitle title={tier.title} sub={tier.sub} center />
         <ol ref={rail} className="tier-rail no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0" aria-label="Daftar tier RMC">
           {cfg.tiers.map((t, i) => <TierCardV key={t.key} tier={t} idx={i} top={i === cfg.tiers.length - 1} active={i === active} />)}
         </ol>

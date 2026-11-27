@@ -12,9 +12,9 @@ export function CountRupiah({ value, className }: { value: number; className?: s
   // The final amount sits invisibly under the counting one, so the figure has its final width from the start; a
   // widening "Rp0 → Rp12.345.000" made the name beside it wrap and pushed the page below down (CLS while scrolling).
   return (
-    <p ref={ref} className={cn('t-fig grid', className)} data-spend={value}>
+    <p ref={ref} className={cn('t-fig grid', className)}>
       <span aria-hidden className="invisible col-start-1 row-start-1">{rupiah(value)}</span>
-      <span className="col-start-1 row-start-1">{rupiah(v)}</span>
+      <span className="col-start-1 row-start-1" data-spend={value}>{rupiah(v)}</span>
     </p>
   )
 }

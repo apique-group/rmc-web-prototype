@@ -4,7 +4,21 @@
 /* The member card, drawn from the photo Lurd sent (11 Sep): royal-blue card, one green crescent sweeping up the right
    edge, white text — RMC / RESIQUE MEMBER CARD / MEMBER ID RMC 2025 0321 0839 / "Lebih Rutin, Lebih Untung" — a soft
    white glow. Rests slightly turned, floats; on hover it swirls once and zooms in (card-swirl keyframes). */
-export function MemberCardArt() {
+interface CardTexts { cardName: string; cardIdLabel: string; cardNumber: string; tagline1: string; tagline2: string }
+
+/** image = card picture uploaded in the Tampilan editor ('' = the built-in drawn card). With a picture, the card name,
+ *  ID label and number are not used; the two tagline lines show under the card (staging, 25 Nov 2026). */
+export function MemberCardArt({ image, texts }: { image: string; texts: CardTexts }) {
+  if (image) {
+    return (
+      <div className="card3d-wrap relative mx-auto max-w-[420px] py-6" data-member-card-image>
+        <div className="hook-float">
+          <img src={image} alt={texts.cardName} className="card3d aspect-[1.586] w-full rounded-xl object-cover shadow-3" decoding="async" />
+        </div>
+        <p className="mt-4 text-center text-[13px] leading-tight text-white/90 sm:text-[14px]">{texts.tagline1}<br /><strong className="text-[15px] font-extrabold text-white sm:text-[16px]">{texts.tagline2}</strong></p>
+      </div>
+    )
+  }
   return (
     <div className="card3d-wrap relative mx-auto max-w-[420px] py-6">
       <div className="hook-float">
@@ -18,12 +32,12 @@ export function MemberCardArt() {
           <div className="relative flex h-full flex-col">
             <div>
               <p className="t-fig text-[34px] leading-none text-white sm:text-[42px]">RMC</p>
-              <p className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.02em] text-white sm:text-[13px]">Resique Member Card</p>
+              <p className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.02em] text-white sm:text-[13px]">{texts.cardName}</p>
             </div>
             <div className="mt-auto">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.06em] text-white/85 sm:text-[10px]">Member ID</p>
-              <p className="t-fig text-[14px] leading-none sm:text-[16px]">RMC 2025 0321 0839</p>
-              <p className="mt-3 text-[11px] leading-tight text-white/90 sm:text-[12px]">Lebih Rutin,<br /><strong className="text-[13px] font-extrabold text-white sm:text-[14px]">Lebih Untung</strong></p>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.06em] text-white/85 sm:text-[10px]">{texts.cardIdLabel}</p>
+              <p className="t-fig text-[14px] leading-none sm:text-[16px]">{texts.cardNumber}</p>
+              <p className="mt-3 text-[11px] leading-tight text-white/90 sm:text-[12px]">{texts.tagline1}<br /><strong className="text-[13px] font-extrabold text-white sm:text-[14px]">{texts.tagline2}</strong></p>
             </div>
           </div>
         </div>

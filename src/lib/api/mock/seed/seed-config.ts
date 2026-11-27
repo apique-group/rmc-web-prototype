@@ -44,26 +44,9 @@ export const SEED_PRIZES: Prize[] = [
 ]
 
 export const DEFAULT_CONFIG: Config = {
-  copy: {
-    hook: 'Sekarang Turun Harga!',
-    hookSub: '+ Banyak Bonusnya!',
-    tagline: 'Tingkatkan Transaksi dan Dapatkan Hadiahnya!',
-    taglineSub: 'Belanja di Resique untuk dapatkan Hadiahnya, TANPA DIUNDI!',
-    benefitTitle: 'Benefit Tak Terbatas dari Resique Member Card',
-    benefitSub: 'Memberikan berbagai keuntungan eksklusif untuk setiap pembelian kebutuhan laundry Anda semakin menguntungkan.',
-    tierTitle: 'Terus naik tingkat & nikmati keuntungan yang lebih besar lagi!',
-    tierSub: 'Tier dihitung dari total belanja 6 bulan (Jan–Jun / Jul–Des).',
-    ctaPoints: 'Daftar RMC Sekarang!',
-    ctaPointsSub: 'Mulai nikmati seluruh keuntungan Member Resique mulai dari transaksi pertama',
-    saleTitle: 'Golden Sale!!',
-    saleSub: 'Harga spesial khusus Member Resique, diskon hingga {pct}% untuk semua produk',
-    salePaketTitle: 'Diskon Paket',
-    saleItemTitle: 'Diskon Item',
-    klasemenTitle: 'Klasemen Golden Privilege',
-    klasemenSub: 'Urutan total belanja dari pesanan Lunas. Belanja terbanyak dapat hadiah utama.',
-    snapDesktop: false,
-  },
-  assets: { heroPrizes: SEED_HERO, logo: '/img/resique-logo.png', logoWhite: '/img/resique-logo-white.png', mark: '/img/resique-mark.png', qrisImage: '/img/qris-resique.png' },
+  // landing texts: only admin changes are stored; defaults live in lib/tampilan-konten.ts (staging "Tampilan")
+  tampilan: {},
+  assets: { heroPrizes: SEED_HERO, logo: '/img/resique-logo.png', logoWhite: '/img/resique-logo-white.png', mark: '/img/resique-mark.png', qrisImage: '/img/qris-resique.png', cardImage: '', heroBg: '', heroBgMobile: '' },
   benefits: SEED_BENEFITS,
   tiers: SEED_TIERS,
   mitraFloorDiscount: 3,

@@ -20,6 +20,8 @@ export interface Draft<K extends keyof Config> {
   reset: () => void
   /** seed value for "Pakai bawaan" */
   defaults: Config[K]
+  /** the stored value (without local edits) */
+  stored: Config[K]
 }
 
 /** Clone one config section into local state; explicit Simpan writes it back (UM settings idiom). */
@@ -47,5 +49,5 @@ export function useDraft<K extends keyof Config>(key: K, label = 'Pengaturan'): 
   }, [draft, key, label, saveSection, auditLog, actor, role])
   const reset = React.useCallback(() => setDraft(clone(value)), [value])
 
-  return { draft, setDraft, patch, dirty, save, reset, defaults: DEFAULT_CONFIG[key] }
+  return { draft, setDraft, patch, dirty, save, reset, defaults: DEFAULT_CONFIG[key], stored: value }
 }

@@ -8,6 +8,7 @@ import { maskPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { klasemen, klasemenIsYou } from '@/lib/klasemen'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
 import { useCurrentAccount } from '@/features/auth/hooks/use-auth'
 import { useMyOrders } from '@/features/order/hooks/use-order'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +23,7 @@ import { Streaks } from './streaks'
    stays a single ordered list; the podium is laid out with CSS `order` so DOM order = rank order. */
 export function KlasemenSection() {
   const cfg = useAppConfig()
+  const k = useTampilan().konten.klasemen
   const orders = useMyOrders()
   const acc = useCurrentAccount()
   const rows = React.useMemo(() => klasemen(orders, cfg.campaign.start, cfg.campaign.end, cfg.klasemen.showPic), [orders, cfg.campaign.start, cfg.campaign.end, cfg.klasemen.showPic])
@@ -45,7 +47,7 @@ export function KlasemenSection() {
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
             {['left-[8%] top-[140px]', 'right-[10%] top-[40px] hidden md:block', 'left-[48%] top-[24px] hidden lg:block'].map((st, i) => <Sparkles key={st} className={cn('float-6 absolute h-6 w-6 text-gold', st)} strokeWidth={1.6} style={{ animationDelay: `${1 + i}s` }} />)}
           </div>
-<SectionTitle title={cfg.copy.klasemenTitle} sub={cfg.copy.klasemenSub} tone="white" mark="mark-gold text-gold [--mark:rgba(212,160,78,.38)]" />
+<SectionTitle title={k.title} sub={k.sub} tone="white" mark="mark-gold text-gold [--mark:rgba(212,160,78,.38)]" />
         {top.length === 0 ? <EmptyState className="mt-8" title="Belum ada pesanan Lunas" desc="Pesanan yang sudah Lunas akan tampil di sini." /> : (
           <ol className="mt-8 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-3 sm:items-end sm:gap-4" aria-label="Peringkat belanja Golden Sale">
             {top.map((r, i) => {

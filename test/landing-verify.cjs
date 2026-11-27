@@ -87,8 +87,8 @@ const { ok, launch, go, resetStores, text, minTapHeight, finish } = require('./_
   await p.locator('header nav a').first().hover(); await p.waitForTimeout(350)
   ok(/^matrix\(1/.test(await tf('header nav a', '::after')), 'nav underline grows on hover (scaleX 1)')
   await p.locator('#hook [role="tab"]').nth(0).click(); await p.waitForTimeout(900)
-  await p.locator('#hook a[href="#golden-sale"]').first().hover(); await p.waitForTimeout(350)
-  ok((await tf('#hook a[href="#golden-sale"] svg')) !== 'none' && (await tf('#hook a[href="#golden-sale"]')) !== 'none', 'hook CTA lifts + arrow nudges on hover')
+  await p.locator('#hook a[href="/register"]').first().hover(); await p.waitForTimeout(350)
+  ok((await tf('#hook a[href="/register"] svg')) !== 'none' && (await tf('#hook a[href="/register"]')) !== 'none', 'hook CTA lifts + arrow nudges on hover')
   await p.locator('#hook a[href="/login"]').hover(); await p.waitForTimeout(350)
   ok(/^matrix\(1/.test(await tf('#hook a[href="/login"]', '::after')), '"Cek poin-mu!" underline grows on hover')
 

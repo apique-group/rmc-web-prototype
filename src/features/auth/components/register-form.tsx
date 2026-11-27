@@ -3,11 +3,9 @@
 import Link from 'next/link'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/components/layout/reveal'
-import { type Kota, KOTA_LIST } from '@/types/member'
 import { displayPhone, normalizePhone } from '@/lib/phone'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/label'
@@ -16,37 +14,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioCard, RadioGroup } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
+import { REGISTER_DEFAULTS, registerSchema, type RegisterFormValues } from '@/features/auth/lib/register-schema'
+import { BELANJA_BULANAN_OPSI, MEREK_DETERJEN, MEREK_LAINNYA, PROVINSI_ASAL, SUMBER_INFO_OPSI, kotaAsalUntuk } from '@/features/auth/lib/profil-daftar'
 
 /* ---------------------------------------------------------------------------
    Registration, PRD Fitur 2. The form never shows a password up front: the matching cascade
    decides. LINKED (path 1/2) gets a temp password by email; PENDING/LEAD (path 3/4) choose one
-   in a second step before the account is created.
+   in a second step before the account is created. Fields follow staging's RGP form revision (25–26 Nov 2026): laundry
+   profile, laundry name optional, no referral code and no nearest-outlet city.
    --------------------------------------------------------------------------- */
-const KOTA_TUPLE = KOTA_LIST as [Kota, ...Kota[]]
-
-const YA_TIDAK = ['ya', 'tidak'] as const
-
-const schema = z.object({
-  hasCard: z.enum(YA_TIDAK, { required_error: 'Pilih salah satu' }),
-  laundry: z.string().trim().min(2, 'Nama laundry minimal 2 karakter'),
-  pic: z.string().trim().min(2, 'Nama PIC wajib diisi'),
-  phone: z.string().refine(v => normalizePhone(v) !== null, 'Nomor HP tidak valid. Contoh: 0812 3456 7890'),
-  email: z.string().trim().email('Format email tidak valid'),
-  kota: z.enum(KOTA_TUPLE).optional(),
-  rsl: z.string().optional(),
-  referral: z.string().optional(),
-  consent: z.boolean().refine(v => v, 'Centang persetujuan dulu'),
-})
-
-export type FormValues = z.infer<typeof schema>
+export type FormValues = RegisterFormValues
 
 /* ------------------------------ Step 1: form ------------------------------ */
 export function RegisterFormStep({ onValid, submitError }: { onValid: (v: FormValues) => void; submitError: string | null }) {
-  const { control, register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const { control, register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
+    resolver: zodResolver(registerSchema),
     mode: 'onTouched',
-    defaultValues: { laundry: '', pic: '', phone: '', email: '', rsl: '', referral: '', consent: false },
+    defaultValues: REGISTER_DEFAULTS,
   })
+  const provinsi = watch('provinsiAsal')
+  const kotaAsalList = kotaAsalUntuk(provinsi)
+  const merek = watch('merek')
   const phoneRaw = watch('phone')
   const hasCard = watch('hasCard')
   const phonePreview = normalizePhone(phoneRaw)
@@ -77,7 +65,7 @@ export function RegisterFormStep({ onValid, submitError }: { onValid: (v: FormVa
 
           <Separator />
 
-          <Field label="Nama laundry" required htmlFor="laundry" error={errors.laundry?.message}>
+          <Field label="Nama laundry" htmlFor="laundry" error={errors.laundry?.message} hint="Jika belum memiliki laundry, silakan dikosongkan.">
             <Input id="laundry" placeholder="Fresh Laundry Kemang" autoComplete="organization" aria-invalid={!!errors.laundry} {...register('laundry')} />
           </Field>
 
@@ -93,11 +81,55 @@ export function RegisterFormStep({ onValid, submitError }: { onValid: (v: FormVa
             <Input id="email" type="email" spellCheck={false} inputMode="email" placeholder="nama@laundry.id" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
           </Field>
 
-          <Field label="Kota / outlet Resique terdekat" hint="Opsional. Supaya sales outlet terdekat yang menghubungi" htmlFor="kota" error={errors.kota?.message}>
-            <Controller name="kota" control={control} render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="kota" aria-invalid={!!errors.kota} className={cn(errors.kota && 'border-danger')}><SelectValue placeholder="Pilih kota" /></SelectTrigger>
-                <SelectContent>{KOTA_LIST.map(k => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
+          <Field label="Provinsi asal" required htmlFor="provinsiAsal" error={errors.provinsiAsal?.message}>
+            <Controller name="provinsiAsal" control={control} render={({ field }) => (
+              <Select value={field.value || undefined} onValueChange={v => { field.onChange(v); if (!kotaAsalUntuk(v).includes(watch('kotaAsal'))) setValue('kotaAsal', '') }}>
+                <SelectTrigger id="provinsiAsal" aria-invalid={!!errors.provinsiAsal} className={cn(errors.provinsiAsal && 'border-danger')}><SelectValue placeholder="Pilih provinsi" /></SelectTrigger>
+                <SelectContent>{PROVINSI_ASAL.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+              </Select>
+            )} />
+          </Field>
+          <Field label="Kota/kabupaten asal" required htmlFor="kotaAsal" error={errors.kotaAsal?.message}>
+            <Controller name="kotaAsal" control={control} render={({ field }) => (
+              <Select value={field.value || undefined} onValueChange={v => { field.onChange(v) }}>
+                <SelectTrigger id="kotaAsal" aria-invalid={!!errors.kotaAsal} className={cn(errors.kotaAsal && 'border-danger')}><SelectValue placeholder={kotaAsalList.length === 0 ? 'Pilih provinsi dulu' : 'Pilih kota/kabupaten'} /></SelectTrigger>
+                <SelectContent>{kotaAsalList.map(k => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
+              </Select>
+            )} />
+          </Field>
+          <Field label="Kapasitas laundry" required htmlFor="kapasitas" error={errors.kapasitas?.message} hint="Isi angka saja, dalam kilogram. Apabila belum memiliki laundry, boleh diisi target jika punya laundry.">
+            <div className="relative">
+              <Input id="kapasitas" inputMode="numeric" placeholder="50" aria-invalid={!!errors.kapasitas} className="pr-12" {...register('kapasitas')} />
+              <span className="pointer-events-none absolute inset-y-0 right-4 grid place-items-center text-[14px] font-semibold text-ink-3">kg</span>
+            </div>
+          </Field>
+          <Field label="Merek deterjen yang digunakan" required htmlFor="merek" error={errors.merek?.message || errors.merekLainnya?.message} hint="Jika belum memiliki laundry, bisa diisi bebas.">
+            <div className="stack-y-2">
+              <Controller name="merek" control={control} render={({ field }) => (
+                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                  <SelectTrigger id="merek" aria-invalid={!!errors.merek} className={cn(errors.merek && 'border-danger')}><SelectValue placeholder="Pilih merek" /></SelectTrigger>
+                  <SelectContent>
+                    {MEREK_DETERJEN.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                    <SelectItem value={MEREK_LAINNYA}>Lainnya (isi sendiri)</SelectItem>
+                  </SelectContent>
+                </Select>
+              )} />
+              {merek === MEREK_LAINNYA && <Input id="merekLainnya" placeholder="Tulis merek deterjen" aria-label="Merek deterjen lainnya" aria-invalid={!!errors.merekLainnya} maxLength={60} {...register('merekLainnya')} />}
+            </div>
+          </Field>
+          <Field label="Rata-rata belanja per bulan" htmlFor="belanjaBulanan" error={errors.belanjaBulanan?.message} hint="Jika belum memiliki laundry, bisa dikosongkan.">
+            <Controller name="belanjaBulanan" control={control} render={({ field }) => (
+              <Select value={field.value || undefined} onValueChange={v => { field.onChange(v) }}>
+                <SelectTrigger id="belanjaBulanan" aria-invalid={!!errors.belanjaBulanan} className={cn(errors.belanjaBulanan && 'border-danger')}><SelectValue placeholder="Pilih kisaran" /></SelectTrigger>
+                <SelectContent>{BELANJA_BULANAN_OPSI.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+              </Select>
+            )} />
+          </Field>
+          <Field label="Tahu program ini dari mana?" required htmlFor="sumberInfo" error={errors.sumberInfo?.message}>
+            <Controller name="sumberInfo" control={control} render={({ field }) => (
+              <Select value={field.value || undefined} onValueChange={v => { field.onChange(v) }}>
+                <SelectTrigger id="sumberInfo" aria-invalid={!!errors.sumberInfo} className={cn(errors.sumberInfo && 'border-danger')}><SelectValue placeholder="Pilih sumber informasi" /></SelectTrigger>
+                <SelectContent>{SUMBER_INFO_OPSI.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
               </Select>
             )} />
           </Field>
@@ -108,15 +140,11 @@ export function RegisterFormStep({ onValid, submitError }: { onValid: (v: FormVa
             </Field>
           )}
 
-          <Field label="Kode referral / nama sales" htmlFor="referral" hint="Opsional">
-            <Input id="referral" placeholder="Nama sales Resique kamu" {...register('referral')} />
-          </Field>
-
           <div className="stack-y-1.5">
             <Controller name="consent" control={control} render={({ field }) => (
               <label htmlFor="consent" className={cn('flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border bg-white p-4 transition-colors has-data-checked:border-navy has-data-checked:bg-navy-50/60 hover:border-ink-4', errors.consent ? 'border-danger' : 'border-line')}>
                 <Checkbox id="consent" checked={field.value} onCheckedChange={v => field.onChange(v === true)} aria-invalid={!!errors.consent} className="mt-0.5" />
-                <span className="text-[14px] leading-relaxed text-ink-2">Saya setuju dihubungi via WhatsApp dan menyetujui syarat program Golden Privilege<span className="ml-0.5 text-danger" aria-hidden>*</span></span>
+                <span className="text-[14px] leading-relaxed text-ink-2">Saya setuju dihubungi via WhatsApp dan menyetujui syarat program Resique Year End Sale<span className="ml-0.5 text-danger" aria-hidden>*</span></span>
               </label>
             )} />
             {errors.consent && <p className="text-[12px] text-danger" role="alert">{errors.consent.message}</p>}

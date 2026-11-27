@@ -1,5 +1,7 @@
 'use client'
 
+import * as React from 'react'
+
 import { Sparkles, Zap } from 'lucide-react'
 import { Reveal } from '@/components/layout/reveal'
 import { fmtDate } from '@/lib/format'
@@ -12,6 +14,7 @@ import { PackageCard, ProductCard } from './sale-card'
 import { SaleConfetti } from './sale-confetti'
 import { Streaks } from './streaks'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
 import { useMyOrders } from '@/features/order/hooks/use-order'
 
 /* 6, Golden Sale = the latest Figma (11 Sep, designer's note: "wow factor, like a Shopee flash sale"): dark navy band,
@@ -20,6 +23,8 @@ import { useMyOrders } from '@/features/order/hooks/use-order'
    and the green Tambah. Confetti drifts behind. Copy is config-driven ({pct} = the real biggest cut). */
 export function GoldenSaleSection() {
   const cfg = useAppConfig()
+  const gs = useTampilan().konten.goldenSale
+  const marquee = gs.marquee.split(' · ').filter(Boolean)
   const orders = useMyOrders()
   const qty = useCart(s => s.qty)
   const pkgQty = useCart(s => s.pkgQty)
@@ -41,15 +46,15 @@ export function GoldenSaleSection() {
       {/* angled gold ribbon marquee across the top edge */}
       <div aria-hidden className="ribbon pointer-events-none absolute inset-x-[-6%] top-3 overflow-hidden bg-gold py-2 text-gold-ink shadow-2 lg:top-4">
         <ul className="marquee-track gap-0" style={{ animationDuration: '28s' }}>
-          {ribbon.map(i => <li key={i} className="inline-flex shrink-0 items-center gap-3 px-3 text-[11px] font-extrabold uppercase tracking-[0.08em] sm:text-[12px]"><Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />Golden Sale<span className="h-1 w-1 rounded-full bg-gold-ink/60" />Harga spesial member Resique</li>)}
+          {ribbon.map(i => <li key={i} className="inline-flex shrink-0 items-center gap-3 px-3 text-[11px] font-extrabold uppercase tracking-[0.08em] sm:text-[12px]"><Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />{marquee.map((part, j) => <React.Fragment key={j}>{j > 0 && <span className="h-1 w-1 rounded-full bg-gold-ink/60" />}{part}</React.Fragment>)}</li>)}
         </ul>
       </div>
       <div className="container relative">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal className="max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 rounded-md bg-gold px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-gold-ink"><Zap className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />Flash Sale</p>
-            <h2 className="t-h1 mt-3 text-balance uppercase text-white"><Marked text={cfg.copy.saleTitle} className="mark-gold text-gold" /></h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/80 sm:text-[17px]">{cfg.copy.saleSub.replace('{pct}', String(maxPct))}</p>
+            <p className="inline-flex items-center gap-1.5 rounded-md bg-gold px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-gold-ink"><Zap className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />{gs.badge}</p>
+            <h2 className="t-h1 mt-3 text-balance uppercase text-white"><Marked text={gs.title} className="mark-gold text-gold" /></h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/80 sm:text-[17px]">{gs.sub.replace('{diskon}', String(maxPct))}</p>
             <p className="t-num mt-2 text-[13px] text-white/60">{packages.length > 0 ? `${packages.length} paket · ` : ''}{items.length} produk · sampai {fmtDate(cfg.campaign.end)} · selama stok ada</p>
           </Reveal>
           <Reveal delay={80}><Countdown end={cfg.campaign.end} /></Reveal>
@@ -60,7 +65,7 @@ export function GoldenSaleSection() {
           <>
             {packages.length > 0 && (
               <div data-sale-group="paket" className="mt-10">
-                <Reveal><h3 className="t-h2 text-balance uppercase text-white"><Marked text={cfg.copy.salePaketTitle} className="mark-gold text-gold" /></h3></Reveal>
+                <Reveal><h3 className="t-h2 text-balance uppercase text-white"><Marked text={gs.paketTitle} className="mark-gold text-gold" /></h3></Reveal>
                 <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
                   {packages.map((pkg, idx) => {
                     const left = packageRemaining(pkg, cfg.items, orders, cfg.packages)
@@ -80,7 +85,7 @@ export function GoldenSaleSection() {
             )}
             {items.length > 0 && (
               <div data-sale-group="item" className={packages.length > 0 ? 'mt-12 lg:mt-16' : 'mt-10'}>
-                <Reveal><h3 className="t-h2 text-balance uppercase text-white"><Marked text={cfg.copy.saleItemTitle} className="mark-gold text-gold" /></h3></Reveal>
+                <Reveal><h3 className="t-h2 text-balance uppercase text-white"><Marked text={gs.itemTitle} className="mark-gold text-gold" /></h3></Reveal>
                 <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
                   {items.map((it, idx) => {
                     const left = itemLeft(it, orders, cfg.packages)

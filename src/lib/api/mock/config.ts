@@ -4,6 +4,7 @@ import type { Config } from '@/types/member'
 import { DEFAULT_CONFIG } from '@/lib/api/mock/seed/seed-config'
 import { persistOpts, syncAcrossTabs } from '@/lib/api/mock/persist'
 import { campaignIso } from '@/lib/format'
+import { copyKeTampilan } from '@/lib/tampilan-konten'
 
 interface ConfigState {
   config: Config
@@ -16,7 +17,7 @@ interface ConfigState {
 function mergeConfig(stored: Partial<Config> | undefined): Config {
   if (!stored) return DEFAULT_CONFIG
   const out: Config = { ...DEFAULT_CONFIG, ...stored }
-  ;(['copy', 'assets', 'rules', 'campaign', 'payment', 'klasemen', 'matching', 'password'] as const).forEach(k => {
+  ;(['assets', 'rules', 'campaign', 'payment', 'klasemen', 'matching', 'password'] as const).forEach(k => {
     // @ts-expect-error — generic section merge
     out[k] = { ...DEFAULT_CONFIG[k], ...(stored[k] || {}) }
   })
@@ -25,7 +26,7 @@ function mergeConfig(stored: Partial<Config> | undefined): Config {
   // seed upgrades: a browser that stored an older default (untouched by admin) follows the new default
   const OLD_BENEFIT_IDS = ['b1', 'b2', 'b3', 'b4']
   if (!Array.isArray(out.benefits) || !out.benefits.length || out.benefits.every(b => OLD_BENEFIT_IDS.includes(b.id))) out.benefits = DEFAULT_CONFIG.benefits
-  const COPY_UPGRADES: Partial<Record<keyof Config['copy'], string[]>> = {
+  const COPY_UPGRADES: Record<string, string[]> = {
     hook: ['Resique Turun Harga', 'Resique Turun Harga!'],
     hookSub: ['Harga chemical & perlengkapan turun. Setiap Rp1.000 belanja tetap dapat 1 poin RMC.'],
     tagline: ['Tingkatkan transaksi, dapatkan hadiahnya!'],
@@ -60,9 +61,15 @@ function mergeConfig(stored: Partial<Config> | undefined): Config {
   out.benefits = out.benefits.map(b => { const seed = DEFAULT_CONFIG.benefits.find(d => d.id === b.id); return seed && b.figure === '0–5%' ? { ...b, figure: seed.figure } : b })
   // R.017: Satoshi 900 draws the en-dash wide (reads as an em-dash, Lurd's #1 tell) — the seed figure is now '1-2 sesi'
   out.benefits = out.benefits.map(b => { const seed = DEFAULT_CONFIG.benefits.find(d => d.id === b.id); return seed && b.figure === '1–2 sesi' ? { ...b, figure: seed.figure } : b })
-  ;(Object.keys(COPY_UPGRADES) as (keyof Config['copy'])[]).forEach(k => {
-    if (COPY_UPGRADES[k]!.includes(String(out.copy[k]))) (out.copy as Record<string, unknown>)[k] = DEFAULT_CONFIG.copy[k]
-  })
+  // 27 Nov 2026: landing texts moved from `copy` (every text) to `tampilan` (only changed text, staging "Tampilan").
+  // A stored `copy` from an older seed becomes overrides once; texts that are still an old seed value are dropped.
+  const storedCopy = (stored as { copy?: Record<string, unknown> }).copy
+  if (storedCopy && typeof storedCopy === 'object') {
+    const copy = Object.fromEntries(Object.entries(storedCopy).filter(([k, v]) => !(COPY_UPGRADES[k] || []).includes(String(v))))
+    out.tampilan = copyKeTampilan(copy, stored.tampilan || {})
+  }
+  if (!out.tampilan || typeof out.tampilan !== 'object') out.tampilan = {}
+  delete (out as { copy?: unknown }).copy
   if (!Array.isArray(out.tiers) || !out.tiers.length) out.tiers = DEFAULT_CONFIG.tiers
   if (!Array.isArray(out.prizeTypes) || !out.prizeTypes.length) out.prizeTypes = DEFAULT_CONFIG.prizeTypes
   out.prizes = (out.prizes || []).map(p => ({ ...p, type: p.type || out.prizeTypes[out.prizeTypes.length - 1] }))

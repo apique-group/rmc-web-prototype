@@ -1,16 +1,21 @@
 /* Registration cascade gate — paths 1..4 + duplicate + password policy + phone normalization. */
 const { ok, launch, go, resetStores, readStore, fill, clickText, text, finish } = require('./_lib.cjs')
 
-async function fillBase(p, { laundry, pic, phone, email, kota = 'Jakarta', card = 'Tidak', rsl }) {
+const pick = async (p, id, option) => { await p.locator(`#${id}`).first().click(); await p.locator(`[role="option"]:has-text("${option}")`).first().click(); await p.waitForTimeout(80) }
+async function fillBase(p, { laundry, pic, phone, email, card = 'Tidak', rsl, provinsi = 'Banten', kota = 'Kota Tangerang Selatan' }) {
   // R.052: no "Status Mitra" question any more (staging) — the first radio group is "Sudah punya Resique Member Card"
   const cards = p.locator('[role="radiogroup"]').nth(0)
   await cards.locator(`label:has-text("${card}")`).first().click()
-  await fill(p, 'input[name="laundry"]', laundry)
+  if (laundry) await fill(p, 'input[name="laundry"]', laundry)
   await fill(p, 'input[name="pic"]', pic)
   await fill(p, 'input[name="phone"]', phone)
   await fill(p, 'input[name="email"]', email)
-  await p.locator('button[role="combobox"]').first().click()
-  await p.locator(`[role="option"]:has-text("${kota}")`).first().click()
+  // laundry profile (staging RGP form revision, 25–26 Nov 2026); the old "Kota / outlet Resique terdekat" is gone
+  await pick(p, 'provinsiAsal', provinsi)
+  await pick(p, 'kotaAsal', kota)
+  await fill(p, 'input[name="kapasitas"]', '50')
+  await pick(p, 'merek', 'Rinso')
+  await pick(p, 'sumberInfo', 'Media sosial')
   if (rsl) await fill(p, 'input[name="rsl"]', rsl)
   await p.locator('button[role="checkbox"]').first().click()
 }
@@ -47,7 +52,7 @@ async function setPassword(p, pw, expectEnabled = true) {
 
   // path 2 — RSL card + name, CRM customer without phone (Karpet Bersih Bandung RSL40018 Tono Prabowo)
   await go(p, '/register')
-  await fillBase(p, { laundry: 'Karpet Bersih', pic: 'Tono Prabowo', phone: '089900001111', email: 'tono@test.id', kota: 'Bandung', card: 'Ya', rsl: 'rsl40018' })
+  await fillBase(p, { laundry: 'Karpet Bersih', pic: 'Tono Prabowo', phone: '089900001111', email: 'tono@test.id', card: 'Ya', rsl: 'rsl40018' })
   await submit(p)
   t = await text(p)
   // R.052 (staging autoLinkPath2 = false): card + name is a look-alike, not an auto-link — step 2 asks for a password, then PENDING
@@ -62,7 +67,7 @@ async function setPassword(p, pw, expectEnabled = true) {
 
   // path 3 — fuzzy (Laundry Bunda Palembang / Rina Marlina, no phone) with a typo
   await go(p, '/register')
-  await fillBase(p, { laundry: 'Laundry Bunda Palembng', pic: 'Rina Marlina', phone: '085200003333', email: 'rina@test.id', kota: 'Palembang' })
+  await fillBase(p, { laundry: 'Laundry Bunda Palembng', pic: 'Rina Marlina', phone: '085200003333', email: 'rina@test.id' })
   await submit(p)
   ok((await p.locator('#pw').count()) === 1 && (await p.locator('#pw2').count()) === 1, 'path 3 asks for a user password')
   ok((await setPassword(p, 'Abcd1234', false)) === false, 'weak password (no symbol) keeps submit disabled')
@@ -75,7 +80,7 @@ async function setPassword(p, pw, expectEnabled = true) {
 
   // path 4 — lead
   await go(p, '/register')
-  await fillBase(p, { laundry: 'Laundry Mentari Baru', pic: 'Dina Kartika', phone: '087700004444', email: 'dina@test.id', kota: 'Jambi' })
+  await fillBase(p, { laundry: 'Laundry Mentari Baru', pic: 'Dina Kartika', phone: '087700004444', email: 'dina@test.id' })
   await submit(p)
   await setPassword(p, 'Resique#2026')
   t = await text(p)

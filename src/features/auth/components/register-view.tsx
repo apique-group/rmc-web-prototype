@@ -12,6 +12,7 @@ import { authApi } from '../api/auth.api'
 import { useRegister } from '../hooks/use-auth'
 import { InviteRegisterForm } from './invite-register-form'
 import { FormValues, RegisterFormStep } from './register-form'
+import { toRegisterForm } from '@/features/auth/lib/register-schema'
 import { PasswordStep } from './password-step'
 import { ResultScreen } from './register-result'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
@@ -52,16 +53,7 @@ export function RegisterView() {
       toast.error('Nomor HP sudah terdaftar')
       return
     }
-    const form: RegisterForm = {
-      hasCard: v.hasCard === 'ya',
-      laundry: v.laundry,
-      pic: v.pic,
-      phone,
-      email: v.email,
-      kota: v.kota,
-      rsl: v.hasCard === 'ya' && v.rsl?.trim() ? v.rsl.trim().toUpperCase() : undefined,
-      referral: v.referral?.trim() || undefined,
-    }
+    const form: RegisterForm = toRegisterForm(v, phone)
     const match = matchRegistration({ phone, laundry: form.laundry, pic: form.pic, rsl: form.rsl }, customers, appConfig.matching.fuzzyThreshold)
     if (match.link === 'LINKED') {
       doRegister(form)

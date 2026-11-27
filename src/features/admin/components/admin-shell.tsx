@@ -10,7 +10,7 @@ export interface AdminNavGroup { label: string; items: AdminNavItem[] }
 
 export const ADMIN_GROUPS: AdminNavGroup[] = [
   { label: 'Konten', items: [
-    { id: 'konten', label: 'Konten & Copy', icon: FileText },
+    { id: 'konten', label: 'Tampilan', icon: FileText },
     { id: 'aset', label: 'Aset Gambar', icon: Image },
     { id: 'benefit', label: 'Benefit & Tier', icon: BadgePercent },
   ] },

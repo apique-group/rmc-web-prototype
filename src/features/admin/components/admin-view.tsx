@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { AdminShell, isAdminSection, type AdminSectionId } from '@/features/admin/components/admin-shell'
 import { AdminAccessContext } from '@/features/admin/hooks/use-admin-access'
 import { EDIT_CAPABILITY, parseActor } from '@/features/admin/lib/access'
-import { KontenSection } from '@/features/admin/components/sections/konten-section'
+import { TampilanSection } from '@/features/admin/components/sections/tampilan-section'
 import { AsetSection } from '@/features/admin/components/sections/aset-section'
 import { BenefitSection } from '@/features/admin/components/sections/benefit-section'
 import { KampanyeSection } from '@/features/admin/components/sections/kampanye-section'
@@ -24,7 +24,7 @@ import { ResetSection } from '@/features/admin/components/sections/reset-section
 import { useAdminClaims, useAdminConfig, useAdminOrders } from '@/features/admin/hooks/use-admin'
 
 const SECTIONS: Record<AdminSectionId, React.ComponentType> = {
-  konten: KontenSection, aset: AsetSection, benefit: BenefitSection,
+  konten: TampilanSection, aset: AsetSection, benefit: BenefitSection,
   kampanye: KampanyeSection, hadiah: HadiahSection, items: ItemsSection, paket: PaketSection,
   pembayaran: PembayaranSection, transaksi: TransaksiSection, klaim: KlaimSection,
   akun: AkunSection, reset: ResetSection,

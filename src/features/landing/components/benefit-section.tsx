@@ -10,6 +10,7 @@ import { Marked } from './marked'
 import { MemberCardArt } from './member-card-art'
 import { Streaks } from './streaks'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
 
 /* 3, Benefit = the mock's navy band: title with "Tak Terbatas" in green (translucent green band under it, not a
    solid one), the member card, four benefits (icon disc · title · one line) whose discs breathe, then the four-step
@@ -22,8 +23,11 @@ const STEPS = [
   { n: 4, icon: ShoppingBag, label: ['Nikmati', 'Keuntungannya'], tone: 'bg-green text-navy-900', badge: 'bg-navy-700 text-white' },
 ]
 
-export function BenefitSection() {
-  const { copy, benefits } = useAppConfig()
+/** band = the navy benefits band (section 'benefit'), steps = the 4-step strip (section 'langkah'); each can be hidden. */
+export function BenefitSection({ band = true, steps = true }: { band?: boolean; steps?: boolean }) {
+  const { benefits, assets } = useAppConfig()
+  const t = useTampilan()
+  const b = t.konten.benefit
   const { ref: stepsRef, inView: stepsIn } = useInView<HTMLOListElement>()
   const [step, setStep] = React.useState(-1)
   React.useEffect(() => {
@@ -35,21 +39,24 @@ export function BenefitSection() {
   }, [stepsIn])
   return (
     <section id="benefit" className="scroll-mt-20">
+      {band && (
       <div className="relative isolate overflow-hidden bg-navy-700 py-14 text-white lg:py-20">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"><Streaks dim /><span className="band bg-navy-800" style={{ left: '-12%', bottom: '-40%', width: '48%', height: '80%' }} /></div>
         <div className="container">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="t-h2 text-balance text-white"><Marked text={copy.benefitTitle} phrase="Tak Terbatas" className="mark-neon text-green" /></h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/80 sm:text-[17px]">{copy.benefitSub}</p>
+            <h2 className="t-h2 text-balance text-white"><Marked text={b.title} phrase="Tak Terbatas" className="mark-neon text-green" /></h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/80 sm:text-[17px]">{b.sub}</p>
           </Reveal>
           <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-            <div className="min-w-0 lg:col-span-5"><MemberCardArt /></div>
+            <div className="min-w-0 lg:col-span-5"><MemberCardArt image={assets.cardImage} texts={b} /></div>
             <ul className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5">
               {benefits.map((b, i) => <BenefitRow key={b.id} b={b} idx={i} />)}
             </ul>
           </div>
         </div>
       </div>
+      )}
+      {steps && (
       <div className="bg-navy-50 py-10 lg:py-14" data-steps>
         <div className="container">
           <div className="relative overflow-hidden rounded-xl bg-white shadow-3 ring-1 ring-line">
@@ -77,6 +84,7 @@ export function BenefitSection() {
           </div>
         </div>
       </div>
+      )}
     </section>
   )
 }

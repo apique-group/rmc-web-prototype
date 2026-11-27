@@ -115,7 +115,7 @@ export function InviteRegisterForm({ token }: { token: string }) {
             <Controller name="consent" control={control} render={({ field }) => (
               <label htmlFor="consent" className={cn('flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border bg-white p-4 transition-colors has-data-checked:border-navy has-data-checked:bg-navy-50/60', errors.consent ? 'border-danger' : 'border-line')}>
                 <Checkbox id="consent" checked={field.value} onCheckedChange={v => field.onChange(v === true)} aria-invalid={!!errors.consent} className="mt-0.5" />
-                <span className="text-[14px] leading-relaxed text-ink-2">Saya setuju dihubungi via WhatsApp dan menyetujui syarat program Golden Privilege<span className="ml-0.5 text-danger" aria-hidden>*</span></span>
+                <span className="text-[14px] leading-relaxed text-ink-2">Saya setuju dihubungi via WhatsApp dan menyetujui syarat program Resique Year End Sale<span className="ml-0.5 text-danger" aria-hidden>*</span></span>
               </label>
             )} />
             {errors.consent && <p className="text-[12px] text-danger" role="alert">{errors.consent.message}</p>}

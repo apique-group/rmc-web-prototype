@@ -20,13 +20,23 @@ export interface RegisterForm {
   /** legacy (R.001–R.051): no longer asked; Mitra status is derived from the RSL0 card prefix / the CRM customer */
   isMitra?: boolean
   hasCard: boolean
+  /** empty = no laundry yet (26 Nov 2026): the account uses the PIC's name and is marked belumPunyaLaundry */
   laundry: string
   pic: string
   phone: string
   email: string
+  /** legacy: "Kota / outlet Resique terdekat" was removed from the form (25 Nov 2026) */
   kota?: Kota
   rsl?: string
+  /** legacy: "Kode referral / nama sales" was removed from the form (25 Nov 2026) */
   referral?: string
+  /** laundry profile (staging, 25 Nov 2026): options in features/auth/lib/profil-daftar.ts */
+  provinsiAsal?: string
+  kotaAsal?: string
+  kapasitasKg?: number
+  merekDeterjen?: string
+  belanjaBulanan?: string
+  sumberInfo?: string
   password?: string
 }
 
@@ -62,7 +72,9 @@ export const useAccounts = create<AccountsState>()(
         if (!phone) throw new Error('Nomor HP tidak valid')
         if (get().accounts.some(a => a.phone === phone)) throw new Error('Nomor HP sudah terdaftar')
         const crm = useCrm.getState()
-        const match = matchRegistration({ phone, laundry: form.laundry, pic: form.pic, rsl: form.rsl }, crm.customers, cfg().matching.fuzzyThreshold)
+        // no laundry yet (26 Nov 2026): the account and a new CRM customer use the PIC's name (staging belumPunyaLaundry)
+        const laundryName = form.laundry.trim() || form.pic.trim()
+        const match = matchRegistration({ phone, laundry: laundryName, pic: form.pic, rsl: form.rsl }, crm.customers, cfg().matching.fuzzyThreshold)
 
         let tempPassword: string | undefined
         let passwordHash: string
@@ -77,11 +89,13 @@ export const useAccounts = create<AccountsState>()(
 
         const rsl = form.rsl?.trim().toUpperCase() || undefined
         // path 4 (staging): no match at all → a NEW customer is created in CRM (no sales rep), the account links to it as NEW_CUSTOMER
-        const newCustomer = match.link === 'NEW_CUSTOMER' ? crm.addCustomer({ outlet: form.laundry.trim(), pic: form.pic.trim(), hp: phone, email: form.email.trim().toLowerCase(), kota: form.kota }) : null
+        const newCustomer = match.link === 'NEW_CUSTOMER' ? crm.addCustomer({ outlet: laundryName, pic: form.pic.trim(), hp: phone, email: form.email.trim().toLowerCase(), kota: form.kota }) : null
         const account: Account = {
           id: `ACC-${uid()}`,
           phone, email: form.email.trim().toLowerCase(),
-          laundry: form.laundry.trim(), pic: form.pic.trim(), kota: form.kota,
+          laundry: laundryName, pic: form.pic.trim(), kota: form.kota, belumPunyaLaundry: !form.laundry.trim() || undefined,
+          provinsiAsal: form.provinsiAsal, kotaAsal: form.kotaAsal, kapasitasKg: form.kapasitasKg, merekDeterjen: form.merekDeterjen,
+          belanjaBulanan: form.belanjaBulanan, sumberInfo: form.sumberInfo,
           isMitra: !!(rsl && rsl.startsWith('RSL0')) || !!match.customer?.mitra, hasCard: form.hasCard,
           rsl: form.rsl?.trim().toUpperCase() || undefined, referral: form.referral?.trim() || undefined,
           consentAt: nowISO(), passwordHash, mustChangePassword: mustChange,

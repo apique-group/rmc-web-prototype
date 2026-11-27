@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles } from 'lucide-react'
 import { BENEFIT_ICONS } from '@/lib/benefit-icons'
 import { Reveal } from '@/components/layout/reveal'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
 import { useCurrentAccount } from '@/features/auth/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Marked } from './marked'
@@ -17,7 +18,8 @@ import { Streaks } from './streaks'
    (green), secondary = Masuk & cek poin (white). */
 export function CtaSection() {
   const cfg = useAppConfig()
-  const { copy, rules, benefits } = cfg
+  const { rules, benefits } = cfg
+  const c = useTampilan().konten.cekPoin
   const acc = useCurrentAccount()
   return (
     <section id="cek-poin" className="relative isolate scroll-mt-20 overflow-hidden bg-navy-700 py-16 text-white lg:py-24">
@@ -26,8 +28,8 @@ export function CtaSection() {
       <div className="container relative z-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="min-w-0 lg:col-span-7">
           <Reveal>
-            <h2 className="t-h1 text-balance text-white"><Marked text={copy.ctaPoints} className="mark-light" /></h2>
-            <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-pretty text-white/85 sm:text-[17px]">{copy.ctaPointsSub}</p>
+            <h2 className="t-h1 text-balance text-white"><Marked text={c.title} className="mark-light" /></h2>
+            <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-pretty text-white/85 sm:text-[17px]">{c.sub}</p>
           </Reveal>
           <Reveal delay={60}>
             <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Keuntungan member" data-cta-benefits>
@@ -44,8 +46,8 @@ export function CtaSection() {
               <Button size="lg" className="arrow-nudge bg-green text-navy-900 shadow-2 hover:-translate-y-0.5 hover:bg-green-200" nativeButton={false} render={<Link href="/profile" />}>Buka profil RMC <ArrowRight className="h-4 w-4" strokeWidth={2} /></Button>
             ) : (
               <>
-                <Button size="lg" className="arrow-nudge bg-green text-navy-900 shadow-2 hover:-translate-y-0.5 hover:bg-green-200" nativeButton={false} render={<Link href="/register" />}>Daftar Sekarang <ArrowRight className="h-4 w-4" strokeWidth={2} /></Button>
-                <Button size="lg" variant="inverse" className="arrow-nudge hover:-translate-y-0.5" nativeButton={false} render={<Link href="/login" />}>Masuk & cek poin <ArrowRight className="h-4 w-4" strokeWidth={2} /></Button>
+                <Button size="lg" className="arrow-nudge bg-green text-navy-900 shadow-2 hover:-translate-y-0.5 hover:bg-green-200" nativeButton={false} render={<Link href="/register" />}>{c.ctaDaftar} <ArrowRight className="h-4 w-4" strokeWidth={2} /></Button>
+                <Button size="lg" variant="inverse" className="arrow-nudge hover:-translate-y-0.5" nativeButton={false} render={<Link href="/login" />}>{c.ctaMasuk} <ArrowRight className="h-4 w-4" strokeWidth={2} /></Button>
               </>
             )}
           </Reveal>

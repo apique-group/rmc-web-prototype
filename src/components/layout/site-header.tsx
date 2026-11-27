@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import { srcSet2x } from '@/lib/logo'
 import { useAuthStore } from '@/stores/auth.store'
 import { useAppConfig } from '@/features/landing/hooks/use-config'
+import { useTampilan } from '@/features/landing/hooks/use-tampilan'
+import { tampil, type LandingSection } from '@/lib/tampilan-konten'
 import { useCurrentAccount } from '@/features/auth/hooks/use-auth'
 import { CONTACTS, EXT, SOCIALS } from '@/lib/contacts'
 import { Button } from '@/components/ui/button'
@@ -19,6 +21,8 @@ const NAV = [
   { id: 'klasemen', to: '/#klasemen', label: 'Klasemen' },
 ]
 const SPY_IDS = ['benefit', 'golden-sale', 'klasemen']
+/** nav id → Tampilan menu key (labels editable in the Tampilan editor, staging) */
+const MENU_KEY = { home: 'home', benefit: 'benefit', 'golden-sale': 'goldenSale', klasemen: 'klasemen' } as const
 
 const SOCIAL_ICON = { instagram: InstagramIcon, youtube: YoutubeIcon, facebook: FacebookIcon } as const
 
@@ -27,6 +31,11 @@ const SOCIAL_ICON = { instagram: InstagramIcon, youtube: YoutubeIcon, facebook: 
    only). Mobile keeps the single 56px row + a drawer that stacks the same content. */
 export function SiteHeader() {
   const cfg = useAppConfig()
+  const t = useTampilan()
+  // menu labels from the Tampilan editor; a hidden section takes its menu item with it (Home always shows)
+  const nav = NAV.filter(n => n.id === 'home' || tampil(t, n.id as LandingSection)).map(n => ({ ...n, label: t.menu[MENU_KEY[n.id as keyof typeof MENU_KEY]] }))
+  // a Tampilan title replaces "Golden Privilege" next to the logo and the browser tab title
+  React.useEffect(() => { if (t.title) document.title = t.title }, [t.title])
   const acc = useCurrentAccount()
   const signOut = useAuthStore(s => s.signOut)
   const router = useRouter()
@@ -138,12 +147,12 @@ export function SiteHeader() {
               <img src={cfg.assets.logo} srcSet={srcSet2x(cfg.assets.logo)} alt="Resique Supermarket Laundry" width={130} height={32} className="h-8 w-auto" decoding="async" />
               <span className="hidden items-center gap-3 sm:inline-flex" aria-hidden>
                 <span className="h-6 w-px bg-line" />
-                <span className="text-[13px] font-bold leading-none text-navy-700">Golden<br />Privilege</span>
+                <span className="text-[13px] font-bold leading-none text-navy-700">{t.title || <>Golden<br />Privilege</>}</span>
               </span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
-              {NAV.map(n => {
+              {nav.map(n => {
                 const cur = active === n.id
                 return (
                   <a key={n.id} href={n.to} onClick={go(n.to)} aria-current={cur ? 'page' : undefined}
@@ -186,7 +195,7 @@ export function SiteHeader() {
       {/* mobile drawer: slides down a touch, links stagger in, then the contact block + socials */}
       <div id="site-drawer" data-open={open} aria-hidden={!open} className={cn('fixed inset-x-0 bottom-0 top-14 z-35 overflow-y-auto bg-white px-5 py-6 transition-[opacity,transform] duration-base ease-out md:hidden', open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0')}>
         <nav className="flex flex-col divide-y divide-line-2 border-y border-line" aria-label="Navigasi seluler">
-          {NAV.map((n, i) => (
+          {nav.map((n, i) => (
             <a key={n.id} ref={i === 0 ? firstLink : undefined} href={n.to} onClick={go(n.to)} style={{ '--i': `${i * 40}ms` } as React.CSSProperties}
               className={cn('drawer-link slide flex min-h-[52px] items-center justify-between rounded-md text-[17px] font-semibold', active === n.id ? 'text-navy-700' : 'text-ink')}>
               {n.label}{active === n.id && <span className="h-2 w-2 rounded-full bg-green" aria-hidden />}

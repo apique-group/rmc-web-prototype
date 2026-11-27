@@ -64,29 +64,45 @@ export interface GoldenSalePackage {
 /** type = admin-defined label from Config.prizeTypes (🟣). */
 export interface Prize { id: string; name: string; type: string; image: string; pointCost: number; stock: number; active: boolean; desc?: string }
 
+/* Landing page "Tampilan" (staging apique-web-crm types/shared.ts TampilanConfig, 25 Nov 2026). Only text the
+   admin CHANGED is stored; a missing field = the default in lib/tampilan-konten.ts. */
+export interface HeroSlide {
+  headline1?: string
+  headline2?: string
+  subheadline?: string
+  tombol1?: string
+  tombol2?: string
+}
+
+export interface TampilanKonten {
+  hero?: { slide1?: HeroSlide; slide2?: HeroSlide; slide3?: HeroSlide }
+  reward?: { title?: string; sub?: string }
+  benefit?: { title?: string; sub?: string; cardName?: string; cardIdLabel?: string; cardNumber?: string; tagline1?: string; tagline2?: string }
+  tier?: { title?: string; sub?: string }
+  cekPoin?: { title?: string; sub?: string; ctaDaftar?: string; ctaMasuk?: string }
+  /** sub, paketTitle and itemTitle are prototype-only (staging fills them automatically) */
+  goldenSale?: { marquee?: string; badge?: string; title?: string; sub?: string; paketTitle?: string; itemTitle?: string }
+  klasemen?: { title?: string; sub?: string }
+  footer?: { tagline?: string }
+}
+
+export interface TampilanMenu { home?: string; benefit?: string; goldenSale?: string; klasemen?: string }
+
+export interface TampilanConfig {
+  /** empty = tab title "Resique Member Card", no text next to the logo */
+  title?: string
+  hiddenSections?: string[]
+  menu?: TampilanMenu
+  konten?: TampilanKonten
+  footerHiddenLinks?: string[]
+}
+
 export interface Config {
-  copy: {
-    hook: string
-    hookSub: string
-    tagline: string
-    taglineSub: string
-    benefitTitle: string
-    benefitSub: string
-    tierTitle: string
-    tierSub: string
-    ctaPoints: string
-    ctaPointsSub: string
-    saleTitle: string
-    saleSub: string
-    /** group titles inside the Golden Sale section (R.050): packages first, then items */
-    salePaketTitle: string
-    saleItemTitle: string
-    klasemenTitle: string
-    klasemenSub: string
-    snapDesktop: boolean
-  }
-  /** logo = colour lockup on light surfaces, logoWhite = all-white lockup on navy, mark = the cart alone (small slots) */
-  assets: { heroPrizes: HeroPrize[]; logo: string; logoWhite: string; mark: string; qrisImage: string }
+  /** landing page texts, menu, hidden sections and footer links (staging "Tampilan") */
+  tampilan: TampilanConfig
+  /** logo = colour lockup on light surfaces, logoWhite = all-white lockup on navy (footer), mark = the cart alone (small
+   *  slots); cardImage / heroBg / heroBgMobile are optional uploads from the Tampilan editor ('' = built-in look) */
+  assets: { heroPrizes: HeroPrize[]; logo: string; logoWhite: string; mark: string; qrisImage: string; cardImage: string; heroBg: string; heroBgMobile: string }
   benefits: Benefit[]
   tiers: Tier[]
   mitraFloorDiscount: number
@@ -133,6 +149,15 @@ export interface Account {
   hasCard: boolean
   rsl?: string
   referral?: string
+  /** registered without a laundry yet (26 Nov 2026); `laundry` holds the PIC's name */
+  belumPunyaLaundry?: boolean
+  /** laundry profile from the sign-up form (staging, 25 Nov 2026) */
+  provinsiAsal?: string
+  kotaAsal?: string
+  kapasitasKg?: number
+  merekDeterjen?: string
+  belanjaBulanan?: string
+  sumberInfo?: string
   consentAt: string
   /** prototype: plain sha-ish hash, never real security */
   passwordHash: string

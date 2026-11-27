@@ -50,6 +50,19 @@ src/
   refreshes the queries, and GET /member/me is updated instantly so sign-in / sign-out never shows a stale page.
   `.env.example` lists staging's keys; leave them empty for the prototype.
 - Link-buttons follow staging: `<Button nativeButton={false} render={<Link href="/x" />}>`.
+- **Landing texts ("Tampilan", as in staging since 25 Nov 2026).** `config.tampilan` stores only what the admin
+  changed: title, hidden sections, navbar menu labels, section texts (`konten.hero.slide1.headline1`, …) and hidden
+  footer links. Defaults (the approved landing texts), character limits and helpers (`nilaiEfektif`, `setOverride`,
+  `resetSection`, `bacaTampilan`) live in `lib/tampilan-konten.ts`, with staging's names and shape. Screens read it
+  with `useTampilan()`. Images: `assets.logo` (navbar), `assets.logoWhite` (footer), `assets.cardImage` (member card),
+  `assets.heroBg` / `heroBgMobile` (hero background; `lib/latar-hero.ts` has staging's size rules and
+  `components/latar-hero.tsx` draws it). Editor: `/admin` tab "Tampilan" (`sections/tampilan-section.tsx` +
+  `components/tampilan/*`, ported from staging's Loyalty App → Tampilan). Prototype differences: uploads are shrunk and
+  saved in the browser; the "Cek poin" sample card is computed from the demo member, so it has no typed sample fields;
+  Golden Sale keeps an editable subtitle and group titles. An older saved `copy` block is turned into overrides on load.
+- **Sign-up** follows staging's RGP form revision (25–26 Nov 2026): laundry name optional (empty = the PIC's name, marked
+  `belumPunyaLaundry`), province + city of origin, capacity, detergent brand, monthly spend, source; no referral code or
+  nearest outlet. Options in `features/auth/lib/profil-daftar.ts`, rules in `register-schema.ts`.
 
 ## Kept on purpose so the look did not move (Tailwind 3 → 4)
 
